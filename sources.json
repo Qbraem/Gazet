@@ -1,12 +1,12 @@
 [
   {"id": "vrt", "name": "VRT NWS", "short": "VRT", "home": "https://www.vrt.be/vrtnws/nl/", "domain": "vrt.be", "feeds": ["https://www.vrt.be/vrtnws/nl.rss.articles.xml"]},
-  {"id": "ds", "name": "De Standaard", "short": "DS", "home": "https://www.standaard.be/", "domain": "standaard.be", "feeds": ["https://www.standaard.be/rss", "https://www.standaard.be/rss/section/1f2838d4-99ea-49f0-9102-138784c7ea7c"]},
-  {"id": "nb", "name": "Het Nieuwsblad", "short": "NB", "home": "https://www.nieuwsblad.be/", "domain": "nieuwsblad.be", "feeds": ["https://www.nieuwsblad.be/rss", "https://www.nieuwsblad.be/rss/section/55178e67-15a8-4ddd-a3d8-bfe5708f8932"]},
-  {"id": "gva", "name": "Gazet van Antwerpen", "short": "GvA", "home": "https://www.gva.be/", "domain": "gva.be", "feeds": ["https://www.gva.be/rss", "https://www.gva.be/rss/section/ca750cdf-3d1e-4621-90b0-dcf5b6f7d0b2"]},
-  {"id": "hbvl", "name": "Het Belang van Limburg", "short": "HBvL", "home": "https://www.hbvl.be/", "domain": "hbvl.be", "feeds": ["https://www.hbvl.be/rss", "https://www.hbvl.be/rss/section/0DB351D4-B23C-47E1-AEDB-2E5B3B6C0F4A"]},
+  {"id": "ds", "name": "De Standaard", "short": "DS", "home": "https://www.standaard.be/", "domain": "standaard.be", "feeds": ["https://www.standaard.be/rss"]},
+  {"id": "nb", "name": "Het Nieuwsblad", "short": "NB", "home": "https://www.nieuwsblad.be/", "domain": "nieuwsblad.be", "feeds": ["https://www.nieuwsblad.be/rss"]},
+  {"id": "gva", "name": "Gazet van Antwerpen", "short": "GvA", "home": "https://www.gva.be/", "domain": "gva.be", "feeds": ["https://www.gva.be/rss"]},
+  {"id": "hbvl", "name": "Het Belang van Limburg", "short": "HBvL", "home": "https://www.hbvl.be/", "domain": "hbvl.be", "feeds": ["https://www.hbvl.be/rss"]},
   {"id": "hln", "name": "HLN", "short": "HLN", "home": "https://www.hln.be/", "domain": "hln.be", "feeds": ["https://www.hln.be/home/rss.xml"]},
   {"id": "dm", "name": "De Morgen", "short": "DM", "home": "https://www.demorgen.be/", "domain": "demorgen.be", "feeds": ["https://www.demorgen.be/in-het-nieuws/rss.xml", "https://www.demorgen.be/rss.xml"]},
-  {"id": "tijd", "name": "De Tijd", "short": "Tijd", "home": "https://www.tijd.be/", "domain": "tijd.be", "feeds": ["https://www.tijd.be/rss/top_stories.xml", "https://www.tijd.be/rss/nieuws.xml"]},
+  {"id": "tijd", "name": "De Tijd", "short": "Tijd", "home": "https://www.tijd.be/", "domain": "tijd.be", "feeds": ["https://www.tijd.be/rss/nieuws.xml"]},
   {"id": "knack", "name": "Knack", "short": "Knack", "home": "https://www.knack.be/", "domain": "knack.be", "feeds": ["https://www.knack.be/feed/"]},
-  {"id": "bruzz", "name": "BRUZZ", "short": "BRUZZ", "home": "https://www.bruzz.be/", "domain": "bruzz.be", "feeds": []}
+  {"id": "bruzz", "name": "BRUZZ", "short": "BRUZZ", "home": "https://www.bruzz.be/", "domain": "bruzz.be", "feeds": ["https://www.bruzz.be/rss.xml"]}
 ]
