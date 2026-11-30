@@ -14,7 +14,7 @@ const FRESH_MS = 5 * 60e3;          // na 5 min op de achtergrond verversen
 const STALE_MAX_MS = 12 * 3600e3;   // oude cache max. 12 u tonen
 const UP_URL = process.env.UPSTASH_REDIS_REST_URL;
 const UP_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
-const KEY = 'gazet:feed:v2';
+const KEY = 'gazet:feed:v3';
 
 // ---------- cache (geheugen + optioneel Upstash) ----------
 let mem = null;          // { at, data }
@@ -43,7 +43,7 @@ async function buildFeed() {
   const clusters = cluster(articles);
   return {
     updated: Date.now(),
-    sources: SOURCES.map(s => ({ id: s.id, name: s.name, short: s.short, home: s.home, ...results.find(r => r.status.id === s.id)?.status })),
+    sources: SOURCES.map(s => ({ id: s.id, name: s.name, short: s.short, home: s.home, reader: s.reader !== false, ...results.find(r => r.status.id === s.id)?.status })),
     categories: CATEGORIES,
     regions: REGIONS,
     articles: Object.fromEntries(articles.map(a => [a.id, a])),

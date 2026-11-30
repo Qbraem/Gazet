@@ -7,7 +7,8 @@
   "domain": "127.0.0.1",
   "feeds": [
    "http://127.0.0.1:4010/feed/vrt"
-  ]
+  ],
+  "paywall": "free"
  },
  {
   "id": "ds",
@@ -17,7 +18,8 @@
   "domain": "127.0.0.1",
   "feeds": [
    "http://127.0.0.1:4010/feed/ds"
-  ]
+  ],
+  "reader": false
  },
  {
   "id": "nb",
@@ -27,7 +29,8 @@
   "domain": "127.0.0.1",
   "feeds": [
    "http://127.0.0.1:4010/feed/nb"
-  ]
+  ],
+  "reader": false
  },
  {
   "id": "gva",
@@ -37,7 +40,8 @@
   "domain": "127.0.0.1",
   "feeds": [
    "http://127.0.0.1:4010/feed/gva"
-  ]
+  ],
+  "reader": false
  },
  {
   "id": "hbvl",
@@ -47,7 +51,8 @@
   "domain": "127.0.0.1",
   "feeds": [
    "http://127.0.0.1:4010/feed/none-hbvl"
-  ]
+  ],
+  "reader": false
  },
  {
   "id": "hln",
@@ -57,7 +62,8 @@
   "domain": "127.0.0.1",
   "feeds": [
    "http://127.0.0.1:4010/feed/hln"
-  ]
+  ],
+  "reader": false
  },
  {
   "id": "dm",
@@ -67,7 +73,9 @@
   "domain": "127.0.0.1",
   "feeds": [
    "http://127.0.0.1:4010/feed/dm"
-  ]
+  ],
+  "paywall": "plus",
+  "reader": false
  },
  {
   "id": "tijd",
@@ -77,7 +85,8 @@
   "domain": "127.0.0.1",
   "feeds": [
    "http://127.0.0.1:4010/feed/none-tijd"
-  ]
+  ],
+  "paywall": "plus"
  },
  {
   "id": "knack",
@@ -97,6 +106,7 @@
   "domain": "127.0.0.1",
   "feeds": [
    "http://127.0.0.1:4010/feed/none-bruzz"
-  ]
+  ],
+  "paywall": "free"
  }
 ]

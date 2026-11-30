@@ -4,7 +4,9 @@
   const view = $('#view');
   const reader = $('#reader');
   const readerScroll = $('#readerScroll');
-  const wide = () => matchMedia('(min-width: 900px)').matches;
+  const wide = () => matchMedia('(min-width: 900px) and (max-width: 1279px)').matches; // Duo open / iPad: lijst + reader naast elkaar
+  const desktop = () => matchMedia('(min-width: 1280px)').matches;
+  const readable = a => src(a.source).reader !== false;
 
   // ---------- voorkeuren ----------
   const DEFAULT = { freeOnly: false, sources: null, interests: ['binnenland', 'politiek', 'buitenland', 'sport'], province: '', place: '', size: 19, onboarded: false };
@@ -51,7 +53,7 @@
     const more = c.sources.length > 2 ? `<span class="badge more">+${c.sources.length - 2}</span>` : '';
     return `<span class="badges">${shown}${more}</span>`;
   }
-  const metaLine = c => `<div class="meta">${c.lead.paywalled && !prefs.freeOnly ? '<span class="badge plus">PLUS</span>' : ''}${badges(c)}<span>·</span><span>${rel(c.date)}</span>${c.sources.length > 1 ? `<span>·</span><span>${c.sources.length} kranten</span>` : ''}</div>`;
+  const metaLine = c => `<div class="meta">${c.lead.paywalled && !prefs.freeOnly ? '<span class="badge plus">PLUS</span>' : ''}${badges(c)}${c.items.some(readable) ? '' : '<span class="ext" title="Opent bij de krant">↗</span>'}<span>·</span><span>${rel(c.date)}</span>${c.sources.length > 1 ? `<span>·</span><span>${c.sources.length} kranten</span>` : ''}</div>`;
 
   const hero = c => `
     <button class="hero" data-open="${c.id}">
@@ -94,19 +96,20 @@
     const heroC = boosted.slice(0, 4).find(c => c.lead.image) || boosted[0];
     used.add(heroC.id);
     let html = `<div class="chips filter-chips"><button class="chip ${prefs.freeOnly ? 'on' : ''}" data-free-toggle>${prefs.freeOnly ? '✓ ' : ''}Alleen gratis</button></div>`;
-    html += section('Topverhalen', hero(heroC) + take(boosted, 5).map(row).join(''));
+    html += section('Topverhalen', `<div class="top">${hero(heroC)}<div class="top-side">${take(boosted, 4).map(row).join('')}</div></div>`);
+    html += section('Meer verhalen', `<div class="grid">${take(boosted, 6).map(row).join('')}</div>`);
 
     if (prefs.province) {
       const label = prefs.place || prefs.province;
       const reg = take(all.filter(c => inRegion(c, prefs.province, prefs.place)).sort((a, b) => b.date - a.date), 3);
-      if (reg.length) html += section(`In ${label}`, reg.map(row).join(''), `<button data-tab-go="regio">Alles</button>`);
+      if (reg.length) html += section(`In ${label}`, `<div class="grid">${reg.map(row).join('')}</div>`, `<button data-tab-go="regio">Alles</button>`);
     }
     for (const cat of prefs.interests) {
-      const list = take(boosted.filter(c => c.category === cat), 3);
-      if (list.length) html += section(catName(cat), list.map(row).join(''), `<button data-rubriek="${esc(cat)}">Meer</button>`);
+      const list = take(boosted.filter(c => c.category === cat), desktop() ? 4 : 3);
+      if (list.length) html += section(catName(cat), `<div class="grid">${list.map(row).join('')}</div>`, `<button data-rubriek="${esc(cat)}">Meer</button>`);
     }
     const latest = take([...all].sort((a, b) => b.date - a.date), 12);
-    if (latest.length) html += section('Net binnen', latest.map(compact).join(''));
+    if (latest.length) html += section('Net binnen', `<div class="latest">${latest.map(compact).join('')}</div>`);
     view.innerHTML = html;
   }
 
@@ -129,7 +132,7 @@
       <h2 class="view-title">${esc(prefs.place || prefs.province)}</h2>
       <p class="view-sub">${list.length} verhalen uit ${new Set(list.flatMap(c => c.sources)).size || 0} kranten</p>
       <div class="chips">${chips}</div>
-      ${list.length ? list.map(row).join('') : `<div class="empty"><strong>Nog stil hier</strong>Er is vandaag nog geen nieuws over ${esc(prefs.place || prefs.province)}.${prefs.place ? `<br><button class="btn ghost" data-scope="province">Toon heel ${esc(prefs.province)}</button>` : ''}</div>`}`;
+      ${list.length ? `<div class="grid">${list.map(row).join('')}</div>` : `<div class="empty"><strong>Nog stil hier</strong>Er is vandaag nog geen nieuws over ${esc(prefs.place || prefs.province)}.${prefs.place ? `<br><button class="btn ghost" data-scope="province">Toon heel ${esc(prefs.province)}</button>` : ''}</div>`}`;
   }
 
   function placePicker() {
@@ -166,7 +169,7 @@
     view.innerHTML = `
       <h2 class="view-title">Rubrieken</h2>
       <div class="chips">${feed.categories.map(c => `<button class="chip ${c.id === rubriek ? 'on' : ''}" data-rubriek-pick="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>
-      ${list.length ? (list[0].lead.image ? hero(list[0]) + list.slice(1).map(row).join('') : list.map(row).join('')) : `<div class="empty"><strong>Niets in ${esc(catName(rubriek))}</strong>Probeer een andere rubriek of zet meer kranten aan.</div>`}`;
+      ${list.length ? (list[0].lead.image ? `<div class="top">${hero(list[0])}<div class="top-side">${list.slice(1, 5).map(row).join('')}</div></div><div class="grid">${list.slice(5).map(row).join('')}</div>` : `<div class="grid">${list.map(row).join('')}</div>`) : `<div class="empty"><strong>Niets in ${esc(catName(rubriek))}</strong>Probeer een andere rubriek of zet meer kranten aan.</div>`}`;
   }
 
   const sourceRows = () => feed.sources.map(s => `
@@ -200,7 +203,7 @@
     view.innerHTML = `
       <h2 class="view-title">Bewaard</h2>
       <p class="view-sub">${saved.length ? `${saved.length} ${saved.length === 1 ? 'artikel' : 'artikels'} om later te lezen. Ook offline.` : 'Artikels die je bewaart, lees je hier later, ook zonder internet.'}</p>
-      ${saved.length ? saved.map(s => {
+      ${saved.length ? '<div class="grid">' + saved.map(s => {
         const a = s.article;
         return `<div class="row saved-row">
           <button class="saved-open" data-saved="${esc(s.id)}">
@@ -213,7 +216,7 @@
             <button class="unsave" data-unsave="${esc(s.id)}" aria-label="Verwijder uit bewaard">Verwijder</button>
           </div>
         </div>`;
-      }).join('') : `<div class="empty"><svg viewBox="0 0 24 24" style="width:34px;height:34px;color:var(--muted)"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg><strong>Nog niets bewaard</strong>Tik in een artikel op het bladwijzer-icoon.</div>`}`;
+      }).join('') + '</div>' : `<div class="empty"><svg viewBox="0 0 24 24" style="width:34px;height:34px;color:var(--muted)"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg><strong>Nog niets bewaard</strong>Tik in een artikel op het bladwijzer-icoon.</div>`}`;
   }
 
   function emptyState(msg) {
@@ -229,6 +232,7 @@
   function render() {
     if (!feed && tab !== 'bewaard') return skeleton();
     document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    $('#sideFree').classList.toggle('on', prefs.freeOnly);
     ({ vandaag: renderVandaag, regio: renderRegio, rubrieken: renderRubrieken, bewaard: renderBewaard, kranten: renderKranten })[tab]();
     bindPlaceSearch(() => { closeSheet(); render(); });
   }
@@ -273,38 +277,60 @@
   const sShort = a => a.sourceShort || src(a.source).short;
 
   // ---------- reader ----------
+  function moreRail(a) {
+    if (!feed || !current?.clusterId) return '';
+    const c = feed.clusters.find(x => x.id === current.clusterId);
+    const vc = c && visible(c);
+    const others = vc ? vc.items.filter(i => i.id !== a.id) : [];
+    const more = allVisible().filter(x => x.category === a.category && x.id !== current.clusterId).slice(0, 4);
+    return `<aside class="reader-more">
+      ${others.length ? `<h4>Ook in andere kranten</h4>${others.map(i => `<button class="more-item" data-version="${esc(i.id)}"><span class="badge">${esc(src(i.source).short)}</span>${i.paywalled ? '<span class="badge plus">PLUS</span>' : ''}<span class="t">${esc(i.title)}</span></button>`).join('')}` : ''}
+      ${more.length ? `<h4>Meer ${esc(catName(a.category).toLowerCase())}</h4>${more.map(x => `<button class="more-item" data-open="${esc(x.id)}">${x.lead.image ? `<img src="${safeUrl(x.lead.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span class="t">${esc(x.lead.title)}</span><span class="m">${esc(src(x.lead.source).short)} · ${rel(x.date)}</span></button>`).join('')}` : ''}
+    </aside>`;
+  }
+
   function renderArticle(a, versions, d) {
     const head = `<span class="kicker">${esc(a.categoryName || catName(a.category))}</span><h1>${esc(a.title)}</h1>${versions}`;
+    if (d && d.preview) {
+      readerScroll.innerHTML = `<div class="reader-layout"><div class="reader-inner">${head}
+        <div class="byline"><span><b>${esc(sName(a))}</b></span><span>${rel(a.date)}</span></div>
+        ${a.image ? `<figure><img src="${safeUrl(a.image)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></figure>` : ''}
+        ${a.description ? `<div class="reader-body"><p class="intro">${esc(a.description)}</p></div>` : ''}
+        <div class="plus-card external">
+          ${a.paywalled ? '<span class="badge">PLUS</span>' : ''}
+          <p>${esc(sName(a))} toont ${a.paywalled ? 'dit plus-artikel' : 'de volledige tekst'} alleen op de eigen site.</p>
+          <a class="btn accent full" href="${safeUrl(a.link)}" target="_blank" rel="noopener">Lees bij ${esc(sName(a))} ↗</a>
+        </div>
+      </div>${moreRail(a)}</div>`;
+      return;
+    }
     if (!d) {
-      readerScroll.innerHTML = `<div class="reader-inner">${head}
+      readerScroll.innerHTML = `<div class="reader-layout"><div class="reader-inner">${head}
         <div class="byline"><span><b>${esc(sName(a))}</b></span><span>${rel(a.date)}</span></div>
         ${a.image ? `<figure><img src="${safeUrl(a.image)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></figure>` : ''}
         <div class="reader-loading">${a.description ? `<p class="lede">${esc(a.description)}</p>` : ''}
           <div class="sk" style="width:96%"></div><div class="sk" style="width:88%"></div><div class="sk" style="width:92%"></div><div class="sk" style="width:60%"></div></div>
-      </div>`;
+      </div>${moreRail(a)}</div>`;
       return;
     }
-    if (d.failed || d.consent) {
-      const l = readerScroll.querySelector('.reader-loading');
-      if (l) l.outerHTML = `${a.description ? `<div class="reader-body"><p>${esc(a.description)}</p></div>` : ''}${plusCard(a, true)}`;
-      return;
-    }
+    if (d.failed || d.consent) { renderArticle(a, versions, { preview: true }); return; }
     const img = d.image || a.image;
     const lede = d.description && !d.blocks.some(b => b.text.startsWith(d.description.slice(0, 40))) ? d.description : '';
     const body = d.blocks.map(b => b.type === 'h2' ? `<h2>${esc(b.text)}</h2>` : b.type === 'blockquote' ? `<blockquote>${esc(b.text)}</blockquote>` : `<p>${esc(b.text)}</p>`).join('');
-    readerScroll.innerHTML = `<div class="reader-inner">${head}
+    readerScroll.innerHTML = `<div class="reader-layout"><div class="reader-inner">${head}
       ${lede ? `<p class="lede">${esc(lede)}</p>` : ''}
       <div class="byline"><span><b>${esc(sName(a))}</b>${d.author ? ` · ${esc(d.author)}` : ''}</span><span>${rel(d.published || a.date)}</span></div>
       ${img ? `<figure><img src="${safeUrl(img)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></figure>` : ''}
       <div class="reader-body ${d.paywalled ? 'fade' : ''}">${body || (a.description ? `<p>${esc(a.description)}</p>` : '')}</div>
       ${d.paywalled ? plusCard(a) : sourceLink(a)}
-    </div>`;
+    </div>${moreRail(a)}</div>`;
   }
 
   function showReader(a, clusterId) {
     current = { clusterId, articleId: a.id };
     $('#readerSource').textContent = sName(a);
     reader.classList.add('open');
+    document.body.classList.add('reading');
     reader.setAttribute('aria-hidden', 'false');
     if (!wide() && history.state?.reader !== true) history.pushState({ reader: true }, '');
     document.querySelectorAll('.row.active').forEach(r => r.classList.remove('active'));
@@ -314,6 +340,7 @@
   }
 
   function loadContent(a, versions) {
+    if (!readable(a)) { renderArticle(a, versions, { preview: true }); return; }
     renderArticle(a, versions, null);
     const done = d => {
       contentCache.set(a.id, d);
@@ -357,6 +384,7 @@
 
   function closeReader(fromPop) {
     reader.classList.remove('open');
+    document.body.classList.remove('reading');
     reader.setAttribute('aria-hidden', 'true');
     $('#sizePop').hidden = true;
     if (!fromPop && history.state?.reader) history.back();
@@ -437,6 +465,8 @@
   sheet.addEventListener('click', e => { if (e.target === sheet && prefs.onboarded) { closeSheet(); render(); } });
 
   $('#readerBack').addEventListener('click', () => closeReader());
+  $('#readerBackdrop').addEventListener('click', () => closeReader());
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && reader.classList.contains('open') && !wide()) closeReader(); });
   window.addEventListener('popstate', () => { if (reader.classList.contains('open') && !wide()) closeReader(true); });
   $('#refreshBtn').addEventListener('click', () => load(true));
   $('#saveBtn').addEventListener('click', () => {
