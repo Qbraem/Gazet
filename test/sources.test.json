@@ -1,0 +1,102 @@
+[
+ {
+  "id": "vrt",
+  "name": "VRT NWS",
+  "short": "VRT",
+  "home": "",
+  "domain": "127.0.0.1",
+  "feeds": [
+   "http://127.0.0.1:4010/feed/vrt"
+  ]
+ },
+ {
+  "id": "ds",
+  "name": "De Standaard",
+  "short": "DS",
+  "home": "",
+  "domain": "127.0.0.1",
+  "feeds": [
+   "http://127.0.0.1:4010/feed/ds"
+  ]
+ },
+ {
+  "id": "nb",
+  "name": "Het Nieuwsblad",
+  "short": "NB",
+  "home": "",
+  "domain": "127.0.0.1",
+  "feeds": [
+   "http://127.0.0.1:4010/feed/nb"
+  ]
+ },
+ {
+  "id": "gva",
+  "name": "Gazet van Antwerpen",
+  "short": "GvA",
+  "home": "",
+  "domain": "127.0.0.1",
+  "feeds": [
+   "http://127.0.0.1:4010/feed/gva"
+  ]
+ },
+ {
+  "id": "hbvl",
+  "name": "Het Belang van Limburg",
+  "short": "HBvL",
+  "home": "",
+  "domain": "127.0.0.1",
+  "feeds": [
+   "http://127.0.0.1:4010/feed/none-hbvl"
+  ]
+ },
+ {
+  "id": "hln",
+  "name": "HLN",
+  "short": "HLN",
+  "home": "",
+  "domain": "127.0.0.1",
+  "feeds": [
+   "http://127.0.0.1:4010/feed/hln"
+  ]
+ },
+ {
+  "id": "dm",
+  "name": "De Morgen",
+  "short": "DM",
+  "home": "",
+  "domain": "127.0.0.1",
+  "feeds": [
+   "http://127.0.0.1:4010/feed/dm"
+  ]
+ },
+ {
+  "id": "tijd",
+  "name": "De Tijd",
+  "short": "Tijd",
+  "home": "",
+  "domain": "127.0.0.1",
+  "feeds": [
+   "http://127.0.0.1:4010/feed/none-tijd"
+  ]
+ },
+ {
+  "id": "knack",
+  "name": "Knack",
+  "short": "Knack",
+  "home": "",
+  "domain": "127.0.0.1",
+  "feeds": [
+   "http://127.0.0.1:4010/feed/none-knack"
+  ]
+ },
+ {
+  "id": "bruzz",
+  "name": "BRUZZ",
+  "short": "BRUZZ",
+  "home": "",
+  "domain": "127.0.0.1",
+  "feeds": [
+   "http://127.0.0.1:4010/feed/none-bruzz"
+  ]
+ }
+]

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gazet</title>
+  <meta name="description" content="Alle Belgische kranten, één rustige reader.">
+  <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Gazet">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <section class="list-pane" id="listPane">
+      <header class="masthead" id="masthead">
+        <div class="masthead-row">
+          <h1 class="wordmark">Gazet<span>.</span></h1>
+          <button class="icon-btn" id="refreshBtn" aria-label="Vernieuwen">
+            <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" /></svg>
+          </button>
+        </div>
+        <p class="dateline" id="dateline"></p>
+      </header>
+      <main id="view" class="view" aria-live="polite"></main>
+      <nav class="tabbar" id="tabbar">
+        <button data-tab="vandaag" class="active">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>Vandaag</span>
+        </button>
+        <button data-tab="regio">
+          <svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Regio</span>
+        </button>
+        <button data-tab="rubrieken">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg><span>Rubrieken</span>
+        </button>
+        <button data-tab="kranten">
+          <svg viewBox="0 0 24 24"><path d="M5 5h11v14H7a2 2 0 0 1-2-2z"/><path d="M16 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 12.5h5M8 16h3"/></svg><span>Kranten</span>
+        </button>
+      </nav>
+    </section>
+
+    <section class="reader-pane" id="reader" aria-hidden="true">
+      <div class="reader-bar">
+        <button class="icon-btn back" id="readerBack" aria-label="Terug">
+          <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span class="reader-source" id="readerSource"></span>
+        <div class="reader-actions">
+          <button class="icon-btn" id="sizeBtn" aria-label="Tekstgrootte"><span class="aa">Aa</span></button>
+          <button class="icon-btn" id="shareBtn" aria-label="Delen">
+            <svg viewBox="0 0 24 24"><path d="M12 4v11M8 8l4-4 4 4"/><path d="M6 12v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="size-pop" id="sizePop" hidden>
+        <button data-size="-1" aria-label="Kleiner">A</button>
+        <button data-size="1" aria-label="Groter">A</button>
+      </div>
+      <article class="reader-scroll" id="readerScroll">
+        <div class="reader-empty">
+          <p class="wordmark small">Gazet<span>.</span></p>
+          <p>Kies een verhaal om te lezen.</p>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <div class="sheet-backdrop" id="sheet" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+[
+  { "id": "vrt",   "name": "VRT NWS",              "short": "VRT",  "home": "https://www.vrt.be/vrtnws/nl/", "domain": "vrt.be",       "feeds": ["https://www.vrt.be/vrtnws/nl.rss.articles.xml"] },
+  { "id": "ds",    "name": "De Standaard",         "short": "DS",   "home": "https://www.standaard.be/",     "domain": "standaard.be", "feeds": [] },
+  { "id": "nb",    "name": "Het Nieuwsblad",       "short": "NB",   "home": "https://www.nieuwsblad.be/",    "domain": "nieuwsblad.be","feeds": [] },
+  { "id": "gva",   "name": "Gazet van Antwerpen",  "short": "GvA",  "home": "https://www.gva.be/",           "domain": "gva.be",       "feeds": [] },
+  { "id": "hbvl",  "name": "Het Belang van Limburg","short": "HBvL","home": "https://www.hbvl.be/",          "domain": "hbvl.be",      "feeds": [] },
+  { "id": "hln",   "name": "HLN",                  "short": "HLN",  "home": "https://www.hln.be/",           "domain": "hln.be",       "feeds": ["https://www.hln.be/home/rss.xml"] },
+  { "id": "dm",    "name": "De Morgen",            "short": "DM",   "home": "https://www.demorgen.be/",      "domain": "demorgen.be",  "feeds": ["https://www.demorgen.be/in-het-nieuws/rss.xml", "https://www.demorgen.be/rss.xml"] },
+  { "id": "tijd",  "name": "De Tijd",              "short": "Tijd", "home": "https://www.tijd.be/",          "domain": "tijd.be",      "feeds": ["https://www.tijd.be/rss/top_stories.xml"] },
+  { "id": "knack", "name": "Knack",                "short": "Knack","home": "https://www.knack.be/",         "domain": "knack.be",     "feeds": ["https://www.knack.be/feed/"] },
+  { "id": "bruzz", "name": "BRUZZ",                "short": "BRUZZ","home": "https://www.bruzz.be/",         "domain": "bruzz.be",     "feeds": [] }
+]
