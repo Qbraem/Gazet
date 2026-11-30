@@ -7,7 +7,7 @@
   const wide = () => matchMedia('(min-width: 900px)').matches;
 
   // ---------- voorkeuren ----------
-  const DEFAULT = { sources: null, interests: ['binnenland', 'politiek', 'buitenland', 'sport'], province: '', place: '', size: 19, onboarded: false };
+  const DEFAULT = { freeOnly: false, sources: null, interests: ['binnenland', 'politiek', 'buitenland', 'sport'], province: '', place: '', size: 19, onboarded: false };
   let prefs = { ...DEFAULT };
   try { prefs = { ...DEFAULT, ...JSON.parse(localStorage.getItem('gazet.prefs') || '{}') }; } catch {}
   const save = () => { try { localStorage.setItem('gazet.prefs', JSON.stringify(prefs)); } catch {} };
@@ -38,7 +38,7 @@
   $('#dateline').textContent = new Date().toLocaleDateString('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' });
 
   function visible(c) {
-    const items = c.items.map(id => feed.articles[id]).filter(a => a && enabled(a.source));
+    const items = c.items.map(id => feed.articles[id]).filter(a => a && enabled(a.source) && !(prefs.freeOnly && a.paywalled === true));
     if (!items.length) return null;
     const lead = items.find(i => i.id === c.lead) || items.find(i => i.image) || items[0];
     const sources = [...new Set(items.map(i => i.source))];
@@ -51,7 +51,7 @@
     const more = c.sources.length > 2 ? `<span class="badge more">+${c.sources.length - 2}</span>` : '';
     return `<span class="badges">${shown}${more}</span>`;
   }
-  const metaLine = c => `<div class="meta">${badges(c)}<span>·</span><span>${rel(c.date)}</span>${c.sources.length > 1 ? `<span>·</span><span>${c.sources.length} kranten</span>` : ''}</div>`;
+  const metaLine = c => `<div class="meta">${c.lead.paywalled && !prefs.freeOnly ? '<span class="badge plus">PLUS</span>' : ''}${badges(c)}<span>·</span><span>${rel(c.date)}</span>${c.sources.length > 1 ? `<span>·</span><span>${c.sources.length} kranten</span>` : ''}</div>`;
 
   const hero = c => `
     <button class="hero" data-open="${c.id}">
@@ -93,7 +93,8 @@
 
     const heroC = boosted.slice(0, 4).find(c => c.lead.image) || boosted[0];
     used.add(heroC.id);
-    let html = section('Topverhalen', hero(heroC) + take(boosted, 5).map(row).join(''));
+    let html = `<div class="chips filter-chips"><button class="chip ${prefs.freeOnly ? 'on' : ''}" data-free-toggle>${prefs.freeOnly ? '✓ ' : ''}Alleen gratis</button></div>`;
+    html += section('Topverhalen', hero(heroC) + take(boosted, 5).map(row).join(''));
 
     if (prefs.province) {
       const label = prefs.place || prefs.province;
@@ -181,6 +182,9 @@
     view.innerHTML = `
       <h2 class="view-title">Kranten</h2>
       <p class="view-sub">Kies wat je leest. Gazet bundelt de rest.</p>
+      <div class="group"><button class="toggle-row ${prefs.freeOnly ? 'on' : ''}" data-free-toggle>
+        <div><div class="name">Alleen gratis artikels</div><div class="sub">Verbergt plus-artikels waarvoor je een abonnement nodig hebt</div></div>
+        <span class="switch"></span></button></div>
       <div class="label">Jouw kranten</div>
       <div class="group">${sourceRows()}</div>
       <div class="label">Interesses</div>
@@ -190,6 +194,26 @@
         <div><div class="name">${esc(prefs.place || prefs.province || 'Nog geen regio')}</div><div class="sub">${prefs.place ? esc(prefs.province) : 'Tik om te kiezen'}</div></div>
         <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
       <p class="note">Gazet toont titels en intro's uit de RSS-feeds van de kranten en linkt altijd naar het originele artikel. Plus-artikels lees je bij de krant zelf.<br>Bijgewerkt ${feed.updated ? rel(feed.updated) : '–'} geleden.</p>`;
+  }
+
+  function renderBewaard() {
+    view.innerHTML = `
+      <h2 class="view-title">Bewaard</h2>
+      <p class="view-sub">${saved.length ? `${saved.length} ${saved.length === 1 ? 'artikel' : 'artikels'} om later te lezen. Ook offline.` : 'Artikels die je bewaart, lees je hier later, ook zonder internet.'}</p>
+      ${saved.length ? saved.map(s => {
+        const a = s.article;
+        return `<div class="row saved-row">
+          <button class="saved-open" data-saved="${esc(s.id)}">
+            <span class="kicker">${esc(a.categoryName || catName(a.category))}</span>
+            <h3>${esc(a.title)}</h3>
+            <div class="meta"><span class="badge">${esc(sShort(a))}</span><span>·</span><span>bewaard ${rel(s.savedAt)}${rel(s.savedAt) === 'nu' ? '' : ' geleden'}</span></div>
+          </button>
+          <div class="saved-side">
+            ${a.image ? `<div class="thumb"><img src="${safeUrl(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>` : ''}
+            <button class="unsave" data-unsave="${esc(s.id)}" aria-label="Verwijder uit bewaard">Verwijder</button>
+          </div>
+        </div>`;
+      }).join('') : `<div class="empty"><svg viewBox="0 0 24 24" style="width:34px;height:34px;color:var(--muted)"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg><strong>Nog niets bewaard</strong>Tik in een artikel op het bladwijzer-icoon.</div>`}`;
   }
 
   function emptyState(msg) {
@@ -203,9 +227,9 @@
   }
 
   function render() {
-    if (!feed) return skeleton();
+    if (!feed && tab !== 'bewaard') return skeleton();
     document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    ({ vandaag: renderVandaag, regio: renderRegio, rubrieken: renderRubrieken, kranten: renderKranten })[tab]();
+    ({ vandaag: renderVandaag, regio: renderRegio, rubrieken: renderRubrieken, bewaard: renderBewaard, kranten: renderKranten })[tab]();
     bindPlaceSearch(() => { closeSheet(); render(); });
   }
 
@@ -228,62 +252,108 @@
     } finally { btn.classList.remove('spin'); }
   }
 
+  // ---------- bewaard ----------
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem('gazet.saved') || '[]'); } catch {}
+  const persistSaved = () => { try { localStorage.setItem('gazet.saved', JSON.stringify(saved)); } catch {} };
+  const isSaved = id => saved.some(s => s.id === id);
+  const contentCache = new Map(); // articleId -> reader-data (om mee te bewaren, ook offline)
+  function toggleSave(a) {
+    if (isSaved(a.id)) saved = saved.filter(s => s.id !== a.id);
+    else saved.unshift({ id: a.id, savedAt: Date.now(), article: { ...a, sourceName: src(a.source).name, sourceShort: src(a.source).short, categoryName: catName(a.category) }, content: contentCache.get(a.id) || null });
+    persistSaved(); updateSaveBtn(); if (tab === 'bewaard') render();
+  }
+  function updateSaveBtn() {
+    const on = current && isSaved(current.articleId);
+    const b = $('#saveBtn');
+    b.classList.toggle('on', !!on);
+    b.setAttribute('aria-label', on ? 'Niet meer bewaren' : 'Bewaar voor later');
+  }
+  const sName = a => a.sourceName || src(a.source).name;
+  const sShort = a => a.sourceShort || src(a.source).short;
+
   // ---------- reader ----------
+  function renderArticle(a, versions, d) {
+    const head = `<span class="kicker">${esc(a.categoryName || catName(a.category))}</span><h1>${esc(a.title)}</h1>${versions}`;
+    if (!d) {
+      readerScroll.innerHTML = `<div class="reader-inner">${head}
+        <div class="byline"><span><b>${esc(sName(a))}</b></span><span>${rel(a.date)}</span></div>
+        ${a.image ? `<figure><img src="${safeUrl(a.image)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></figure>` : ''}
+        <div class="reader-loading">${a.description ? `<p class="lede">${esc(a.description)}</p>` : ''}
+          <div class="sk" style="width:96%"></div><div class="sk" style="width:88%"></div><div class="sk" style="width:92%"></div><div class="sk" style="width:60%"></div></div>
+      </div>`;
+      return;
+    }
+    if (d.failed || d.consent) {
+      const l = readerScroll.querySelector('.reader-loading');
+      if (l) l.outerHTML = `${a.description ? `<div class="reader-body"><p>${esc(a.description)}</p></div>` : ''}${plusCard(a, true)}`;
+      return;
+    }
+    const img = d.image || a.image;
+    const lede = d.description && !d.blocks.some(b => b.text.startsWith(d.description.slice(0, 40))) ? d.description : '';
+    const body = d.blocks.map(b => b.type === 'h2' ? `<h2>${esc(b.text)}</h2>` : b.type === 'blockquote' ? `<blockquote>${esc(b.text)}</blockquote>` : `<p>${esc(b.text)}</p>`).join('');
+    readerScroll.innerHTML = `<div class="reader-inner">${head}
+      ${lede ? `<p class="lede">${esc(lede)}</p>` : ''}
+      <div class="byline"><span><b>${esc(sName(a))}</b>${d.author ? ` · ${esc(d.author)}` : ''}</span><span>${rel(d.published || a.date)}</span></div>
+      ${img ? `<figure><img src="${safeUrl(img)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></figure>` : ''}
+      <div class="reader-body ${d.paywalled ? 'fade' : ''}">${body || (a.description ? `<p>${esc(a.description)}</p>` : '')}</div>
+      ${d.paywalled ? plusCard(a) : sourceLink(a)}
+    </div>`;
+  }
+
+  function showReader(a, clusterId) {
+    current = { clusterId, articleId: a.id };
+    $('#readerSource').textContent = sName(a);
+    reader.classList.add('open');
+    reader.setAttribute('aria-hidden', 'false');
+    if (!wide() && history.state?.reader !== true) history.pushState({ reader: true }, '');
+    document.querySelectorAll('.row.active').forEach(r => r.classList.remove('active'));
+    if (clusterId) document.querySelectorAll(`.row[data-open="${CSS.escape(clusterId)}"]`).forEach(r => r.classList.add('active'));
+    readerScroll.scrollTop = 0;
+    updateSaveBtn();
+  }
+
+  function loadContent(a, versions) {
+    renderArticle(a, versions, null);
+    const done = d => {
+      contentCache.set(a.id, d);
+      const s = saved.find(x => x.id === a.id);
+      if (s && !s.content) { s.content = d; persistSaved(); }
+      if (current?.articleId === a.id) renderArticle(a, versions, d);
+    };
+    fetch('/api/article?url=' + encodeURIComponent(a.link)).then(r => r.ok ? r.json() : Promise.reject()).then(done)
+      .catch(() => { if (current?.articleId === a.id) renderArticle(a, versions, { failed: true }); });
+  }
+
   function openReader(clusterId, articleId) {
     const c = feed.clusters.find(x => x.id === clusterId);
     const vc = c && visible(c);
     if (!vc) return;
     const a = vc.items.find(i => i.id === articleId) || vc.lead;
-    current = { clusterId, articleId: a.id };
-    $('#readerSource').textContent = src(a.source).name;
-    reader.classList.add('open');
-    reader.setAttribute('aria-hidden', 'false');
-    if (!wide() && history.state?.reader !== true) history.pushState({ reader: true }, '');
-    document.querySelectorAll('.row.active').forEach(r => r.classList.remove('active'));
-    document.querySelectorAll(`[data-open="${CSS.escape(clusterId)}"].row`).forEach(r => r.classList.add('active'));
-
+    showReader(a, clusterId);
     const versions = vc.items.length > 1 ? `
       <p class="versions-label">Dit verhaal in ${vc.items.length} artikels</p>
-      <div class="versions">${vc.items.map(i => `<button class="chip ${i.id === a.id ? 'on' : ''}" data-version="${esc(i.id)}">${esc(src(i.source).short)}</button>`).join('')}</div>` : '';
+      <div class="versions">${vc.items.map(i => `<button class="chip ${i.id === a.id ? 'on' : ''}" data-version="${esc(i.id)}">${esc(src(i.source).short)}${i.paywalled ? ' <span class="plus-dot" aria-label="plus"></span>' : ''}</button>`).join('')}</div>` : '';
+    const cached = contentCache.get(a.id) || saved.find(s => s.id === a.id)?.content;
+    if (cached) { renderArticle(a, versions, cached); return; }
+    loadContent(a, versions);
+  }
 
-    const head = `
-      <span class="kicker">${esc(catName(a.category))}</span>
-      <h1>${esc(a.title)}</h1>
-      ${versions}`;
-    readerScroll.scrollTop = 0;
-    readerScroll.innerHTML = `<div class="reader-inner">${head}
-      <div class="byline"><span><b>${esc(src(a.source).name)}</b></span><span>${rel(a.date)}</span></div>
-      ${a.image ? `<figure><img src="${safeUrl(a.image)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></figure>` : ''}
-      <div class="reader-loading">${a.description ? `<p class="lede">${esc(a.description)}</p>` : ''}
-        <div class="sk" style="width:96%"></div><div class="sk" style="width:88%"></div><div class="sk" style="width:92%"></div><div class="sk" style="width:60%"></div></div>
-    </div>`;
-
-    fetch('/api/article?url=' + encodeURIComponent(a.link)).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
-      if (current?.articleId !== a.id) return;
-      const img = d.image || a.image;
-      const lede = d.description && !d.blocks.some(b => b.text.startsWith(d.description.slice(0, 40))) ? d.description : '';
-      const body = d.blocks.map(b => b.type === 'h2' ? `<h2>${esc(b.text)}</h2>` : b.type === 'blockquote' ? `<blockquote>${esc(b.text)}</blockquote>` : `<p>${esc(b.text)}</p>`).join('');
-      readerScroll.innerHTML = `<div class="reader-inner">${head}
-        ${lede ? `<p class="lede">${esc(lede)}</p>` : ''}
-        <div class="byline"><span><b>${esc(src(a.source).name)}</b>${d.author ? ` · ${esc(d.author)}` : ''}</span><span>${rel(d.published || a.date)}</span></div>
-        ${img ? `<figure><img src="${safeUrl(img)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></figure>` : ''}
-        <div class="reader-body ${d.paywalled ? 'fade' : ''}">${body || (a.description ? `<p>${esc(a.description)}</p>` : '')}</div>
-        ${d.paywalled ? plusCard(a) : sourceLink(a)}
-      </div>`;
-    }).catch(() => {
-      if (current?.articleId !== a.id) return;
-      const l = readerScroll.querySelector('.reader-loading');
-      if (l) l.outerHTML = `${a.description ? `<div class="reader-body"><p>${esc(a.description)}</p></div>` : ''}${plusCard(a, true)}`;
-    });
+  function openSaved(id) {
+    const s = saved.find(x => x.id === id);
+    if (!s) return;
+    showReader(s.article, null);
+    if (s.content) renderArticle(s.article, '', s.content);
+    else loadContent(s.article, '');
   }
 
   const plusCard = (a, failed) => `
     <div class="plus-card">
       ${failed ? '' : '<span class="badge">PLUS</span>'}
-      <p>${failed ? `Dit artikel kon niet in de reader geladen worden.` : `Dit is een artikel voor abonnees van ${esc(src(a.source).name)}.`}</p>
-      <a class="btn accent full" href="${safeUrl(a.link)}" target="_blank" rel="noopener">Lees verder bij ${esc(src(a.source).name)}</a>
+      <p>${failed ? `Dit artikel kon niet in de reader geladen worden.` : `Dit is een artikel voor abonnees van ${esc(sName(a))}.`}</p>
+      <a class="btn accent full" href="${safeUrl(a.link)}" target="_blank" rel="noopener">Lees verder bij ${esc(sName(a))}</a>
     </div>`;
-  const sourceLink = a => `<div class="source-link"><a class="btn ghost full" href="${safeUrl(a.link)}" target="_blank" rel="noopener">Origineel artikel bij ${esc(src(a.source).name)} ↗</a></div>`;
+  const sourceLink = a => `<div class="source-link"><a class="btn ghost full" href="${safeUrl(a.link)}" target="_blank" rel="noopener">Origineel artikel bij ${esc(sName(a))} ↗</a></div>`;
 
   function closeReader(fromPop) {
     reader.classList.remove('open');
@@ -324,6 +394,9 @@
     if (d.tab) { tab = d.tab; window.scrollTo(0, 0); $('#listPane').scrollTop = 0; render(); return; }
     if (d.tabGo) { tab = d.tabGo; if (!feed) load(true); render(); return; }
     if (d.open) { openReader(d.open); return; }
+    if (d.saved) { openSaved(d.saved); return; }
+    if (d.unsave) { saved = saved.filter(s => s.id !== d.unsave); persistSaved(); updateSaveBtn(); render(); return; }
+    if ('freeToggle' in d) { prefs.freeOnly = !prefs.freeOnly; save(); render(); return; }
     if (d.version && current) { openReader(current.clusterId, d.version); return; }
     if (d.rubriek) { rubriek = d.rubriek; tab = 'rubrieken'; render(); return; }
     if (d.rubriekPick) { rubriek = d.rubriekPick; render(); return; }
@@ -366,13 +439,18 @@
   $('#readerBack').addEventListener('click', () => closeReader());
   window.addEventListener('popstate', () => { if (reader.classList.contains('open') && !wide()) closeReader(true); });
   $('#refreshBtn').addEventListener('click', () => load(true));
+  $('#saveBtn').addEventListener('click', () => {
+    if (!current) return;
+    const a = feed?.articles[current.articleId] || saved.find(s => s.id === current.articleId)?.article;
+    if (a) toggleSave(a);
+  });
   $('#sizeBtn').addEventListener('click', () => { $('#sizePop').hidden = !$('#sizePop').hidden; });
   $('#sizePop').addEventListener('click', e => {
     const b = e.target.closest('[data-size]'); if (!b) return;
     prefs.size = Math.max(15, Math.min(26, prefs.size + +b.dataset.size)); save(); applySize();
   });
   $('#shareBtn').addEventListener('click', async () => {
-    const a = current && feed.articles[current.articleId]; if (!a) return;
+    const a = current && (feed?.articles[current.articleId] || saved.find(s => s.id === current.articleId)?.article); if (!a) return;
     try { if (navigator.share) await navigator.share({ title: a.title, url: a.link }); else await navigator.clipboard.writeText(a.link); } catch {}
   });
   const applySize = () => document.documentElement.style.setProperty('--reader-size', prefs.size + 'px');
