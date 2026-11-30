@@ -183,7 +183,7 @@
       <h2 class="view-title">Kranten</h2>
       <p class="view-sub">Kies wat je leest. Gazet bundelt de rest.</p>
       <div class="group"><button class="toggle-row ${prefs.freeOnly ? 'on' : ''}" data-free-toggle>
-        <div><div class="name">Alleen gratis artikels</div><div class="sub">Verbergt plus-artikels waarvoor je een abonnement nodig hebt</div></div>
+        <div><div class="name">Alleen gratis artikels</div><div class="sub">Verbergt plus-artikels. De Morgen en De Tijd tellen volledig als plus.</div></div>
         <span class="switch"></span></button></div>
       <div class="label">Jouw kranten</div>
       <div class="group">${sourceRows()}</div>

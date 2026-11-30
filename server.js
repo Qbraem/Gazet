@@ -14,7 +14,7 @@ const FRESH_MS = 5 * 60e3;          // na 5 min op de achtergrond verversen
 const STALE_MAX_MS = 12 * 3600e3;   // oude cache max. 12 u tonen
 const UP_URL = process.env.UPSTASH_REDIS_REST_URL;
 const UP_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
-const KEY = 'gazet:feed:v1';
+const KEY = 'gazet:feed:v2';
 
 // ---------- cache (geheugen + optioneel Upstash) ----------
 let mem = null;          // { at, data }
@@ -75,41 +75,6 @@ async function getFeed() {
 
 // ---------- reader & betaalmuur ----------
 const readerCache = new Map();
-const FREE_SOURCES = new Set((process.env.FREE_SOURCES || 'vrt,bruzz').split(','));
-const paywall = new Map();   // link -> true | false | null (onbekend)
-let checking = false;
-
-// Controleert op de achtergrond welke nieuwe artikels plus zijn (max. 4 tegelijk).
-async function checkPaywalls(data) {
-  if (checking) return;
-  checking = true;
-  try {
-    const todo = Object.values(data.articles)
-      .filter(a => !FREE_SOURCES.has(a.source) && !paywall.has(a.link))
-      .sort((a, b) => b.date - a.date).slice(0, 150);
-    let i = 0;
-    const worker = async () => {
-      while (i < todo.length) {
-        const a = todo[i++];
-        try {
-          const d = await readArticle(a.link);
-          paywall.set(a.link, d.paywalled);
-          if (!d.consent) readerCache.set(a.link, { at: Date.now(), data: d });
-        } catch { paywall.set(a.link, null); }
-      }
-    };
-    await Promise.all([worker(), worker(), worker(), worker()]);
-    if (paywall.size > 4000) for (const k of [...paywall.keys()].slice(0, 1000)) paywall.delete(k);
-  } finally { checking = false; }
-}
-
-function withPaywall(data) {
-  const articles = {};
-  for (const [id, a] of Object.entries(data.articles)) {
-    articles[id] = { ...a, paywalled: FREE_SOURCES.has(a.source) ? false : (paywall.has(a.link) ? paywall.get(a.link) : null) };
-  }
-  return { ...data, articles };
-}
 function allowed(url) {
   try {
     const u = new URL(url);
@@ -132,8 +97,7 @@ const server = http.createServer(async (req, res) => {
   try {
     if (u.pathname === '/api/feed') {
       const data = await getFeed();
-      checkPaywalls(data).catch(() => {});
-      return send(res, 200, withPaywall(data), undefined, { 'Cache-Control': 'public, max-age=60' });
+      return send(res, 200, data, undefined, { 'Cache-Control': 'public, max-age=60' });
     }
     if (u.pathname === '/api/article') {
       const url = u.searchParams.get('url') || '';
@@ -142,7 +106,6 @@ const server = http.createServer(async (req, res) => {
       if (hit && Date.now() - hit.at < 3600e3) return send(res, 200, hit.data);
       const data = await readArticle(url);
       readerCache.set(url, { at: Date.now(), data });
-      if (data.paywalled !== null) paywall.set(url, data.paywalled);
       if (readerCache.size > 300) readerCache.delete(readerCache.keys().next().value);
       return send(res, 200, data);
     }
@@ -151,10 +114,10 @@ const server = http.createServer(async (req, res) => {
       const per = {};
       if (d) for (const a of Object.values(d.articles)) {
         const p = per[a.source] ||= { plus: 0, gratis: 0, onbekend: 0, voorbeeld: a.link };
-        const v = FREE_SOURCES.has(a.source) ? false : paywall.get(a.link);
+        const v = a.paywalled;
         v === true ? p.plus++ : v === false ? p.gratis++ : p.onbekend++;
       }
-      return send(res, 200, { updated: d?.updated || null, checking, betaalmuur: per, sources: d?.sources || [], articles: d ? Object.keys(d.articles).length : 0, clusters: d?.clusters.length || 0 });
+      return send(res, 200, { updated: d?.updated || null, betaalmuur: per, sources: d?.sources || [], articles: d ? Object.keys(d.articles).length : 0, clusters: d?.clusters.length || 0 });
     }
     if (u.pathname === '/healthz') return send(res, 200, 'ok', 'text/plain');
 
